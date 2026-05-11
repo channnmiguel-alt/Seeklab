@@ -1,0 +1,32 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file:
+      - .env
+    environment:
+      PORT: 4000
+      CLIENT_ORIGIN: http://localhost:3000
+      CLIENT_ORIGINS: http://localhost:3000
+      DATA_STORE_FILE: /data/seeklab-store.json
+    ports:
+      - "4000:4000"
+    volumes:
+      - seeklab_api_data:/data
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api
+    environment:
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  seeklab_api_data:

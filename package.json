@@ -1,0 +1,109 @@
+{
+  "name": "seeklab-monorepo",
+  "version": "1.0.0",
+  "description": "SEEKLab desktop and web academic scheduling system",
+  "author": "SEEKLab Team",
+  "private": true,
+  "main": "electron/main.cjs",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm --workspace @seeklab/web run dev",
+    "dev:api": "npm --workspace @seeklab/api run dev",
+    "dev:web:desktop": "node ./scripts/run-web-desktop-dev.mjs",
+    "dev:api:desktop": "node ./scripts/run-api-desktop-dev.mjs",
+    "build": "npm run build:web && npm run build:api",
+    "build:web": "npm --workspace @seeklab/web run build",
+    "build:web:desktop": "node ./scripts/build-web-desktop.mjs",
+    "build:api": "npm --workspace @seeklab/api run build",
+    "start:web": "npm --workspace @seeklab/web run start",
+    "start:api": "npm --workspace @seeklab/api run start",
+    "desktop:dev": "electron .",
+    "desktop:pack": "npm run build:api && npm run build:web:desktop && electron-builder --dir",
+    "desktop:build": "npm run build:api && npm run build:web:desktop && electron-builder --win nsis",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
+  },
+  "dependencies": {
+    "@seeklab/shared": "*",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "edu.seeklab.desktop",
+    "productName": "SEEKLab",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "apps/api/src",
+        "to": "app/apps/api/src"
+      },
+      {
+        "from": "apps/api/package.json",
+        "to": "app/apps/api/package.json"
+      },
+      {
+        "from": "desktop-artifacts/web/standalone",
+        "to": "app/desktop-artifacts/web/standalone"
+      },
+      {
+        "from": "desktop-artifacts/web/standalone/node_modules",
+        "to": "app/desktop-artifacts/web/standalone/node_modules"
+      },
+      {
+        "from": "desktop-artifacts/web/static",
+        "to": "app/desktop-artifacts/web/static"
+      },
+      {
+        "from": "apps/web/public",
+        "to": "app/apps/web/public",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "packages/shared",
+        "to": "app/packages/shared"
+      },
+      {
+        "from": ".env.example",
+        "to": "app/.env.example"
+      }
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
